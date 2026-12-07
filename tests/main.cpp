@@ -2,6 +2,6 @@
 #include <iostream>
 
 int main() {
-  cebpp ceb("content.opf");
+  cebpp ceb("test.epub");
   return 0;
 }

@@ -33,7 +33,7 @@ add_library(cebpp STATIC
   src/cebpp.cpp
 )
 target_include_directories(cebpp PUBLIC include)
-target_link_libraries(cebpp PRIVATE 
+target_link_libraries(cebpp PUBLIC 
   pugixml
   zip
 )
