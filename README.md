@@ -34,19 +34,65 @@ There is a [cebc.h](firmware/cebc.h) helper library to decode CEB files in memor
 
 <u>**Fields are stored in little-endian byte order.**</u>
 
+### File Stack
+- Header
+- Text Lump
+- Image Lump
+- Descriptor Table
+- Segment Table
+
 ### Header
 |Offset|Size|Description|
 |------|----|-----------|
 |0x00|4 bytes|Magic|
-|0x04|4 bytes|Lump Count|
-|0x08|4 bytes|Lump Table Offset|
+|0x04|4 bytes|Version|
+|0x08|128 bytes|Title|
+|0x88|64 bytes|Author|
+|0xC8|4 bytes|Descriptor Table Offset|
+|0xCC|4 bytes|Segment Table Offset|
+|0xD0|2 bytes|Number of Segments|
+|0xD2|4 bytes|Cover Image Offset|
 
-### Lump Entry
+### Descriptor
+Every .xhtml file, essentially the spine of the file.
 |Offset|Size|Description|
 |------|----|-----------|
-|0x00|4 bytes|Lump Identifier|
-|0x04|4 bytes|Lump Offset|
-|0x08|4 bytes|Length|
+|0x00|4 bytes|Lump Offset|
+|0x04|4 bytes|Compressed Length*|
+|0x08|4 bytes|Decompressed Length*|
+|0x0C|4 bytes|Segment Offset|
+|0x0E|2 bytes|Number of segments|
+
+### Image Header
+|Offset|Size|Description|
+|------|----|-----------|
+|0x00|2 bytes|Width|
+|0x02|2 bytes|Height|
+
+### Segment
+Text is segmented into style type, and images and additional header data such as chapter name is defined here.
+|Offset|Size|Description|
+|------|----|-----------|
+|0x00|1 byte|Segment Type|
+|0x01|2 bytes|Length|
+
+|Hex|Type|
+|---|----|
+|0x00|Normal|
+|0x01|Italic|
+|0x02|Bold|
+|0x03|Bold-Italic*|
+|0x04|Strikethrough*|
+|0x05|Underline*|
+|0xFF|Image|
+|0xFE|Header|
+
+\* Is planned for future development.
+
+## Rationale
+EPUBs contain text styles such as *italics* or **bold** or even a combination of ***both***. In order to preserve stylizing, segments are used to label which parts of the text has a style applied. The idea is similar to wrapping certain text with a wrapper, i.e `Normal<The brown> Bold<fox> Normal<jumped over the> Italic<lazy dog> Normal<.>`. Using segments also allows storing images or even chapter metadata such as the chapter name with the segment types.
+
+Each chapter lump will be compressed in order to save memory on the device. Compressing lumps separately also improves random access between chapters, as the reader only needs to decompress the chapter rather than the entire book.
 
 ## Credits
 Uses `stb_image.h` from [nothings/stb](https://github.com/nothings/stb).
