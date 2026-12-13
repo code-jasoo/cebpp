@@ -1,47 +1,49 @@
-#include "zip.h"
-#include "zipconf.h"
-#include <cstdint>
-#include <fstream>
-#include <map>
-#include <pugixml.hpp>
 #include <string>
-#include <sys/types.h>
-#include <vector>
 
 #include "structs.h"
+#include <pugixml.hpp>
 
-class cebpp {
-  zip_t *epub;
-  std::string parent_path;
+namespace cebpp {
 
-  std::ofstream _file;
+class Reader {
 
-  uint32_t lump_offset;
+  friend class ReaderTest;
 
-  std::vector<Segment> _segments;
-  uint32_t segment_offset;
+  ceb_header _header;
+  char _parent_path[64];
 
-  std::vector<std::string> _spine;
-  std::map<std::string, std::string> _manifest;
-  ceb_header _meta{};
-
-  void write_le(uint64_t value, uint8_t size, uint32_t offset);
-  void write_data(const void *data, size_t size, uint32_t offset);
-
-  std::string normalize_path(const char *path);
-  zip_int64_t read_file(const char *path,
-                        char *&buf); // Helper method to read from EPUB
-  void read_text(pugi::xml_node n, SegmentType s);
+  int _set_parent_path(const char *path, size_t length);
+  std::string _normalize_path(const char *path);
 
 public:
-  cebpp(const char *path);
+  static constexpr const char *ContainerPath = "META-INF/container.xml";
 
-  int init_ceb(); // Load EPUB data in appropriate structures
-  int create_ceb(const char *path);
-  int close_ceb();
-  int extract_content(
-      const char *path); // Extracts content from XHTML file, writes lump data
-                         // to file, and sets up structures.
-  void write_header();
-  int write_tables();
+  Reader() = default;
+
+  // Takes in a buffer containing uncompressed container.xml data.
+  std::string get_opf(const char *buffer, size_t length);
+
+  // Extract information from OPF file.
+  int extract_info(const char *, size_t length);
+
+  int get_metadata();
+  int get_spine();
+  int get_toc();
+  int get_manifest();
+
+  // Given a valid id from the manifest, retrieve corresponding file entry.
+  const FileEntry get_path(const char *id);
+
+  int get_page(FileEntry file);
+  int get_image(FileEntry file);
 };
+
+class Writer {
+public:
+  Writer();
+};
+
+class ReaderTest;
+class WriterTest;
+
+}; // namespace cebpp
