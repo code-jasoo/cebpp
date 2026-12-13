@@ -2,3 +2,4 @@ build/
 .cache/
 sandbox/
 compile_commands.json
+*.ceb
