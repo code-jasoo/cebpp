@@ -1,15 +1,11 @@
 #include <cstdint>
 #include <stdint.h>
-
-struct FileEntry {
-  char path[128];
-  uint16_t size;
-};
+#include <string>
 
 struct ceb_header {
-  char magic[4];
-  char version[4];
-  char title[128];
+  const char magic[4] = {'C', 'E', 'B', 'K'};
+  const char version[4] = {'C', 'E', 'B', '1'};
+  char title[64];
   char author[64];
   uint32_t d_off;   // Descriptor List Offset
   uint32_t s_off;   // Segment List Offset
@@ -35,6 +31,12 @@ struct ImageHeader {
   uint16_t height;
 };
 
+struct ImageEntry {
+  std::string path;
+  uint32_t offset;
+  ImageHeader header{};
+};
+
 enum SegmentType : uint8_t {
   NORMAL = 0x00,
   ITALIC = 0x01,
@@ -43,5 +45,6 @@ enum SegmentType : uint8_t {
   STRIKETHROUGH = 0x04,
   UNDERLINE = 0x05,
   IMAGE = 0xFF,
-  HEADER = 0xFE
+  HEADER = 0xFE,
+  NEWLINE = 0x40,
 };

@@ -20,8 +20,10 @@ add_library(cebpp STATIC
   src/extract.cpp
   src/image.cpp
   src/write.cpp
+  src/utf8.cpp
 )
 target_include_directories(cebpp PUBLIC include)
+target_include_directories(cebpp PRIVATE src/internal/stb)
 target_link_libraries(cebpp PUBLIC 
   pugixml
 )

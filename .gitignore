@@ -3,3 +3,4 @@ build/
 sandbox/
 compile_commands.json
 *.ceb
+*.epub

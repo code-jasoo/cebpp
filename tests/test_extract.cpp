@@ -8,44 +8,41 @@ namespace cebpp {
 class ReaderTest : public ::testing::Test {
 protected:
   Reader reader;
-  int set_parent_path(const char *path, size_t length) {
-    return reader._set_parent_path(path, length);
-  }
-  std::string normalize_path(const char *path) {
+  void set_parent_path(std::string path) { reader._set_parent_path(path); }
+  std::string normalize_path(std::string path) {
     return reader._normalize_path(path);
   }
 
-  const char *get_parent_path() const { return reader._parent_path; }
+  std::string get_parent_path() const { return reader._parent_path; }
 };
 
 TEST_F(ReaderTest, SetParentPath) {
   // Test for default case
   std::string path = "OEBPS/content.opf";
-  set_parent_path(path.c_str(), path.size());
-  EXPECT_STREQ(get_parent_path(), "OEBPS");
+  set_parent_path(path);
+  EXPECT_STREQ(get_parent_path().c_str(), "OEBPS");
 
   // Nested directory
   path = "OTHER/OEBPS/content.opf";
-  set_parent_path(path.c_str(), path.size());
-  EXPECT_STREQ(get_parent_path(), "OTHER/OEBPS");
+  set_parent_path(path);
+  EXPECT_STREQ(get_parent_path().c_str(), "OTHER/OEBPS");
 
   // Long directory name >64
   path = "EXTREMELY/LONG/DIRECTORY/TREE/EXTREMELY/LONG/DIRECTORY/TREE/"
          "EXTREMELY/LONG/DIRECTORY/TREE/content.opf";
-  int i = set_parent_path(path.c_str(), path.size());
-  EXPECT_EQ(i, -1);
-  EXPECT_STREQ(get_parent_path(), "");
+  set_parent_path(path);
+  EXPECT_STREQ(get_parent_path().c_str(), "");
 
   // Root directory
   path = "content.opf";
-  set_parent_path(path.c_str(), path.size());
-  EXPECT_STREQ(get_parent_path(), "");
+  set_parent_path(path);
+  EXPECT_STREQ(get_parent_path().c_str(), "");
 }
 
 TEST_F(ReaderTest, NormalizePath) {
   // Setup
   std::string content_path = "OEBPS/content.opf";
-  set_parent_path(content_path.c_str(), content_path.size());
+  set_parent_path(content_path);
 
   // Test regular case
   std::string path = normalize_path("Text/chapter1.xhtml");
